@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Raqsh Architecture - Urban Development Institute</title>
+    
+    <!-- Beautiful fonts from Google Fonts -->
+    <link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+/>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&family=Cormorant+Garamond:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #f5f5f0;
+            --ink: #333;
+            --muted: #666;
+            --brand: #696c4e;
+            --brand-dark: #696c4e;
+            --accent: #8B572A;
+            --paper: #e8e3dc;
+            --card: #ffffff;
+
+            /* Standard scales */
+            --space-1: clamp(8px, 1.4vw, 12px);
+            --space-2: clamp(12px, 1.8vw, 16px);
+            --space-3: clamp(16px, 2.4vw, 24px);
+            --space-4: clamp(20px, 3vw, 32px);
+            --space-5: clamp(28px, 4vw, 48px);
+            --radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.6;
+        }
+
+        /* General container */
+        .container {
+            width: min(1800px, 100%);
+            margin-inline: auto;
+            padding-inline: clamp(14px, 3.5vw, 60px);
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--bg);
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+        }
+
+        .header-inner {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: var(--space-3);
+            padding-block: var(--space-3);
+        }
+
+        .logo img {
+            height: clamp(48px, 8vw, 200px);
+            width: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        nav {
+            justify-self: center;
+            display: flex;
+            gap: clamp(12px, 3vw, 40px);
+            align-items: center;
+        }
+
+        .nav-item {
+            cursor: pointer;
+            font-size: clamp(16px, 2.4vw, 24px);
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            transition: color 0.2s, transform 0.2s;
+            position: relative;
+            user-select: none;
+        }
+
+        .nav-item:hover { color: #696c4e; transform: translateX(-2px); }
+
+        .nav-item.active::after {
+            content: '✦';
+            position: absolute;
+            left: -1.2ch;
+            color: var(--brand);
+            top: 0.1em;
+            font-size: 0.9em;
+        }
+  /* مبدل اللغات */
+  .language-switcher {
+            position: relative;
+            z-index: 102;
+        }
+
+        .language-btn {
+            background: white;
+            border: 2px solid var(--brand);
+            padding: clamp(8px, 1.5vw, 12px) clamp(14px, 2.5vw, 20px);
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: clamp(13px, 1.8vw, 16px);
+            font-family: 'Cairo', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .language-btn:hover {
+            background: var(--brand);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(105, 108, 78, 0.3);
+        }
+
+        .language-btn img {
+            width: 22px;
+            height: 16px;
+            object-fit: cover;
+            border-radius: 2px;
+        }
+
+        .language-btn::after {
+            content: '▼';
+            font-size: 10px;
+            margin-inline-start: 4px;
+            transition: transform 0.3s;
+        }
+
+        .language-btn.active::after {
+            transform: rotate(180deg);
+        }
+
+        .language-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: white;
+            border: 2px solid var(--brand);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            overflow: hidden;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s;
+            min-width: 180px;
+        }
+
+        .language-dropdown.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .language-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            font-size: clamp(13px, 1.8vw, 15px);
+            transition: all 0.2s;
+            text-decoration: none;
+            color: var(--ink);
+        }
+
+        .language-option:hover {
+            background: linear-gradient(135deg, #f5f5f0 0%, #e8e3dc 100%);
+            padding-inline-start: 24px;
+        }
+
+        .language-option.current {
+            background: var(--brand);
+            color: white;
+        }
+
+        .language-option img {
+            width: 28px;
+            height: 20px;
+            object-fit: cover;
+            border-radius: 3px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .language-option:not(:last-child) {
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+        }
+
+        /* Header Actions - استبدال زر التواصل بالأيقونات */
+        .header-actions {
+            display: flex;
+            gap: clamp(12px, 2vw, 18px);
+            align-items: center;
+        }
+
+        .header-icon-link {
+            width: clamp(40px, 6vw, 50px);
+            height: clamp(40px, 6vw, 50px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(18px, 3vw, 22px);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .header-icon-link.instagram {
+            background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);
+            color: white;
+        }
+
+        .header-icon-link.instagram:hover {
+            transform: translateY(-3px) rotate(5deg);
+            box-shadow: 0 8px 20px rgba(188, 24, 136, 0.4);
+        }
+
+        .header-icon-link.location {
+            background: linear-gradient(135deg, #4a7c7e 0%, #2d5456 100%);
+            color: white;
+        }
+
+        .header-icon-link.location:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(74, 124, 126, 0.4);
+        }
+
+        .header-icon-link.phone {
+            background: linear-gradient(135deg, #25D366 0%, #1da851 100%);
+            color: white;
+        }
+
+        .header-icon-link.phone:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(37, 211, 102, 0.4);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateY(-3px) rotate(0deg); }
+            25% { transform: translateY(-3px) rotate(-5deg); }
+            75% { transform: translateY(-3px) rotate(5deg); }
+        }
+
+        /* Hamburger menu for mobile */
+        .menu-toggle {
+            display: none;
+            background: transparent;
+            border: 2px solid var(--ink);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .menu-toggle.open {
+            background: var(--brand);
+            border-color: var(--brand);
+            color: white;
+        }
+
+        /* Divider */
+        .divider {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--ink), transparent);
+            position: relative;
+            margin-block: var(--space-2);
+        }
+        .divider::after {
+            content: '✦';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--paper);
+            padding: 0 10px;
+            font-size: 18px;
+        }
+
+        /* Sections */
+        .section { display: none; animation: fadeIn 0.5s ease-in; }
+        .section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero */
+        .hero-section {
+            padding-block: var(--space-5);
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--space-5);
+        }
+
+        .hero-content h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(32px, 7vw, 78px);
+            line-height: 1.3;
+            margin-bottom: var(--space-3);
+            word-wrap: break-word;
+            font-weight: 900;
+        }
+
+        .hero-title-main {
+            display: block;
+            font-size: clamp(26px, 5.5vw, 40px);
+            color: #555;
+            font-weight: 700;
+            margin-bottom: 0.4em;
+            font-family: 'Poppins', sans-serif;
+            letter-spacing: 2px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .hero-title-brand {
+            display: block;
+            font-size: clamp(48px, 10vw, 78px);
+            background: linear-gradient(120deg, #696c4e 0%, #814a1f 25%, #696c4e 60%, #2d5456 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            margin-bottom: 0.5em;
+            font-family: 'Cormorant Garamond', serif;
+            letter-spacing: 5px;
+            position: relative;
+            text-transform: none;
+            filter: drop-shadow(3px 3px 5px rgba(139, 87, 42, 0.4));
+            animation: shimmer 3s ease-in-out infinite;
+            background-size: 200% auto;
+            line-height: 1.5;
+            padding-top: 0.2em;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% center; }
+            50% { background-position: 100% center; }
+        }
+
+        .hero-description {
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(16px, 3.2vw, 28px);
+            line-height: 1.9;
+            color: #444;
+            font-weight: 400;
+            margin-top: var(--space-3);
+            padding: var(--space-3);
+            background: linear-gradient(135deg, rgba(255,255,255,0.6) 0%, rgba(232,227,220,0.4) 100%);
+            border-radius: var(--radius);
+            border-left: 5px solid var(--accent);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .hero-description strong {
+            font-weight: 800;
+            color: var(--brand-dark);
+            font-size: 1.1em;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .decorative-line {
+            width: 150px;
+            height: 5px;
+            background: linear-gradient(90deg, #C4956C 0%, #8B572A 30%, #4a7c7e 70%, #2d5456 100%);
+            margin: var(--space-3) 0;
+            border-radius: 3px;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(139, 87, 42, 0.3);
+        }
+
+        .decorative-line::before,
+        .decorative-line::after {
+            content: '◆';
+            position: absolute;
+            background: linear-gradient(135deg, #8B572A, #4a7c7e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 16px;
+            top: -6px;
+            font-weight: bold;
+        }
+
+        .decorative-line::before {
+            left: -25px;
+        }
+
+        .decorative-line::after {
+            right: -25px;
+        }
+
+        /* Hero image with animated slideshow - SMALLER SIZE */
+        .hero-image {
+            position: relative;
+            min-height: clamp(400px, 50vh, 600px); /* تصغير الارتفاع */
+            height: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .hero-image-slideshow {
+            position: relative;
+            width: 100%;
+            max-width: 700px; /* تحديد عرض أقصى للصورة */
+              height: 600px;
+          
+            min-height: clamp(400px, 50vh, 1900px); /* تصغير الارتفاع */
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            margin: 0 auto;
+            background: linear-gradient(135deg, #f5f5f0 0%, #e8e3dc 100%);
+        }
+
+        .hero-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /*padding: clamp(20px, 4vw, 40px);*/
+            /*padding: 80px*/
+        }
+
+        .hero-slide.active {
+            opacity: 1;
+            z-index: 1;
+        }
+
+        .hero-slide img {
+            /*max-width: 100%;*/
+            /*max-height: 100%;*/
+            width: auto;
+            height: auto;
+            object-fit: contain; /* للحفاظ على جودة الصورة */
+            display: block;
+            transition: transform 0.4s ease;
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+        }
+
+        .hero-image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 0;
+            background: linear-gradient(135deg, rgba(105, 108, 78, 0.85) 0%, rgba(45, 84, 86, 0.9) 100%);
+            transition: height 0.5s ease;
+            overflow: hidden;
+            z-index: 2;
+            border-radius: 20px;
+        }
+
+        .hero-image-slideshow:hover .hero-image-overlay {
+            height: 100%;
+        }
+
+        .hero-image-slideshow:hover .hero-slide.active img {
+            transform: scale(1.05);
+        }
+        
+
+        .sparkle {
+            position: absolute;
+            font-size: clamp(40px, 8vw, 80px);
+            color: white;
+            animation: sparkle 2s infinite;
+            z-index: 10;
+        }
+        .sparkle-1 { top: 10%; left: 10%; }
+        .sparkle-2 { bottom: 15%; right: 15%; }
+        @keyframes sparkle {
+            0%,100% { opacity: 0.3; transform: scale(1) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
+        }
+
+        /* Bottom of home page */
+        .bottom-section {
+            padding-block: var(--space-3);
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--space-3);
+            align-items: start;
+        }
+
+        .contact-card {
+            display: grid;
+            justify-items: center;
+            gap: var(--space-3);
+        }
+        .contact-title {
+            font-size: clamp(24px, 4vw, 32px);
+            font-weight: 900;
+            font-family: 'Poppins', sans-serif;
+            color: var(--brand-dark);
+            text-align: center;
+            margin-bottom: var(--space-2);
+        }
+        .contact-methods {
+            display: grid;
+            gap: var(--space-2);
+            width: 100%;
+        }
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: clamp(12px, 2.5vw, 16px);
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+        .contact-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            background: linear-gradient(135deg, #f8f8f8 0%, #fff 100%);
+        }
+        .contact-icon {
+            width: clamp(40px, 8vw, 50px);
+            height: clamp(40px, 8vw, 50px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(20px, 4vw, 24px);
+            flex-shrink: 0;
+        }
+        .contact-icon.email {
+            background: linear-gradient(135deg, #EA4335 0%, #c23321 100%);
+        }
+        .contact-icon.whatsapp {
+            background: linear-gradient(135deg, #25D366 0%, #1da851 100%);
+        }
+        .contact-icon.phone {
+            background: linear-gradient(135deg, #4a7c7e 0%, #2d5456 100%);
+        }
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .contact-label {
+            font-size: clamp(11px, 2vw, 13px);
+            color: var(--muted);
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+        }
+        .contact-value {
+            font-size: clamp(13px, 2.4vw, 14px);
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            color: var(--ink);
+            direction: ltr;
+            text-align: start;
+        }
+        .registration-info {
+            display: grid;
+            gap: var(--space-2);
+            width: 100%;
+            margin-top: var(--space-2);
+            padding-top: var(--space-2);
+            border-top: 2px dashed rgba(0,0,0,0.1);
+        }
+        .registration-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: clamp(10px, 2vw, 12px) clamp(14px, 2.5vw, 18px);
+            background: linear-gradient(135deg, #f9f9f9 0%, #ffffff 100%);
+            border-radius: 8px;
+            border: 1px solid rgba(0,0,0,0.06);
+        }
+        .registration-label {
+            font-size: clamp(12px, 2.2vw, 15px);
+            color: var(--muted);
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+        }
+        .registration-value {
+            font-size: clamp(13px, 2.4vw, 16px);
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+            color: var(--brand-dark);
+            direction: ltr;
+        }
+
+        .vertical-divider {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--ink), transparent);
+            position: relative;
+        }
+        .vertical-divider::after {
+            content: '✦';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--bg);
+            padding: 6px 0;
+            font-size: 16px;
+        }
+
+        .about-text {
+            font-size: clamp(14px, 2.4vw, 18px);
+            line-height: 1.9;
+            color: #444;
+            max-width: 70ch;
+            font-family: 'Poppins', sans-serif;
+        }
+        .about-text strong { color: #2d3e50; }
+
+        /* General content */
+        .content-section {
+            padding-block: clamp(32px, 6vw, 80px);
+            padding-inline: clamp(14px, 3.5vw, 80px);
+            min-height: 40vh;
+        }
+        .content-section h2 {
+            font-size: clamp(24px, 5.2vw, 48px);
+            margin-bottom: var(--space-3);
+            color:#696c4e;
+            font-family: 'Playfair Display', serif;
+            font-weight: 800;
+        }
+        .content-section p {
+            font-size: clamp(14px, 2.4vw, 18px);
+            line-height: 1.9;
+            color: #444;
+            margin-bottom: var(--space-2);
+            font-family: 'Poppins', sans-serif;
+        }
+        .grid-items {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--space-3);
+            margin-top: var(--space-3);
+        }
+        .item-card {
+            background: var(--card);
+            padding: var(--space-3);
+            border-radius: var(--radius);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .item-card:hover { transform: translateY(-6px); box-shadow: 0 10px 28px rgba(0,0,0,0.14); }
+        .item-card h3 { 
+            color: var(--brand); 
+            margin-bottom: 10px; 
+            font-size: clamp(18px, 3.2vw, 24px);
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+        }
+
+        /* Brand Identity Prism Design - Enhanced Image Display */
+        .prism-image-container {
+            width: 100%;
+            margin: 0;
+            padding: clamp(40px, 5vw, 60px) clamp(20px, 4vw, 60px);
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: clamp(35px, 5vw, 50px);
+        }
+
+        /* Decorative background */
+        .prism-image-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(74, 124, 126, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(139, 87, 42, 0.03) 0%, transparent 50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .prism-image-title {
+            text-align: center;
+            font-size: clamp(48px, 9vw, 80px);
+            font-weight: 900;
+            color: var(--brand-dark);
+            margin-bottom: clamp(15px, 2vw, 20px);
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .prism-image-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 5px;
+            background: linear-gradient(90deg, var(--brand), var(--accent));
+            border-radius: 3px;
+        }
+
+        .prism-subtitle {
+            text-align: center;
+            font-size: clamp(18px, 3.2vw, 26px);
+            color: #444;
+            font-weight: 500;
+            max-width: 900px;
+            margin: 0 auto clamp(30px, 4vw, 45px);
+            line-height: 2;
+            font-family: 'Poppins', sans-serif;
+            position: relative;
+            z-index: 2;
+        }
+
+        .prism-image-wrapper {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: clamp(20px, 4vw, 40px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            transition: all 0.4s ease;
+            position: relative;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .prism-image-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--brand), var(--accent), var(--brand-dark));
+            background-size: 200% 100%;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .prism-image-wrapper:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.15);
+        }
+
+        .prism-main-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 12px;
+            object-fit: contain;
+            transition: transform 0.4s ease;
+        }
+
+        .prism-image-wrapper:hover .prism-main-image {
+            transform: scale(1.02);
+        }
+
+        /* Decorative elements */
+        .decorative-corner {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 3px solid var(--brand);
+            opacity: 0.3;
+            z-index: 1;
+        }
+
+        .decorative-corner.top-left {
+            top: 20px;
+            left: 20px;
+            border-right: none;
+            border-bottom: none;
+            border-radius: 8px 0 0 0;
+        }
+
+        .decorative-corner.top-right {
+            top: 20px;
+            right: 20px;
+            border-left: none;
+            border-bottom: none;
+            border-radius: 0 8px 0 0;
+        }
+
+        .decorative-corner.bottom-left {
+            bottom: 20px;
+            left: 20px;
+            border-right: none;
+            border-top: none;
+            border-radius: 0 0 0 8px;
+        }
+
+        .decorative-corner.bottom-right {
+            bottom: 20px;
+            right: 20px;
+            border-left: none;
+            border-top: none;
+            border-radius: 0 0 8px 0;
+        }
+
+        /* Information bar under image */
+        .prism-image-caption {
+            text-align: center;
+            font-size: clamp(16px, 2.6vw, 22px);
+            color: #333;
+            font-weight: 500;
+            font-family: 'Poppins', sans-serif;
+            margin-top: 20px;
+            padding: 18px 30px;
+            background: linear-gradient(135deg, rgba(74, 124, 126, 0.08) 0%, rgba(139, 87, 42, 0.08) 100%);
+            border-radius: 12px;
+            border-left: 5px solid var(--brand);
+            line-height: 1.8;
+        }
+
+        .prism-image-caption strong {
+            color: var(--brand-dark);
+            font-weight: 900;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.1em;
+        }
+
+        /* Custom designs */
+        .designs-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--space-4);
+            margin-top: var(--space-4);
+        }
+
+        .design-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .design-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .design-image-wrapper {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f5f5f0 0%, #e8e3dc 100%);
+        }
+
+        .design-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .design-card:hover .design-image-wrapper img {
+            transform: scale(1.1);
+        }
+
+        .design-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%);
+            padding: var(--space-4);
+            transform: translateY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .design-title {
+            font-size: clamp(24px, 4vw, 36px);
+            font-weight: 800;
+            font-family: 'Playfair Display', serif;
+            color: white;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .design-icon {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: clamp(40px, 6vw, 60px);
+            opacity: 0.9;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
+        }
+
+        /* Projects - new design */
+        .projects-new-container {
+            width: 100%;
+            padding: clamp(50px, 8vw, 100px) clamp(20px, 4vw, 60px);
+            background: var(--bg);
+            min-height: 100vh;
+        }
+
+        .projects-new-header {
+            text-align: center;
+            margin-bottom: clamp(50px, 8vw, 80px);
+        }
+
+        .projects-new-header h2 {
+            font-size: clamp(36px, 7vw, 64px);
+            font-weight: 900;
+            color: var(--brand-dark);
+            margin-bottom: var(--space-3);
+            font-family: 'Playfair Display', serif;
+        }
+
+        .projects-new-header p {
+            font-size: clamp(16px, 2.6vw, 20px);
+            color: var(--muted);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .projects-masonry {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: clamp(20px, 3vw, 30px);
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .project-card {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            background: white;
+        }
+
+        .project-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+        }
+
+        .project-card:nth-child(1) { grid-row: span 2; }
+        .project-card:nth-child(4) { grid-row: span 2; }
+
+        .project-card-image {
+            width: 100%;
+            height: 100%;
+            min-height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .project-card:hover .project-card-image img {
+            transform: scale(1.15) rotate(2deg);
+        }
+
+        .project-card-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%);
+            padding: clamp(20px, 4vw, 35px);
+            transform: translateY(0);
+            transition: all 0.4s ease;
+        }
+
+        .project-card:hover .project-card-overlay {
+            background: linear-gradient(to top, rgba(105, 108, 78, 0.95) 0%, rgba(105, 108, 78, 0.85) 100%);
+        }
+
+        .project-card-category {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            font-size: clamp(11px, 1.8vw, 13px);
+            color: white;
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-family: 'Poppins', sans-serif;
+            backdrop-filter: blur(10px);
+        }
+
+        .project-card-title {
+            font-size: clamp(20px, 3.5vw, 28px);
+            font-weight: 800;
+            color: white;
+            margin-bottom: 8px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .project-card-desc {
+            font-size: clamp(13px, 2vw, 15px);
+            color: rgba(255,255,255,0.9);
+            line-height: 1.6;
+            font-family: 'Poppins', sans-serif;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: all 0.4s ease;
+        }
+
+        .project-card:hover .project-card-desc {
+            max-height: 200px;
+            opacity: 1;
+            margin-top: 12px;
+        }
+
+        .project-card-icon {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .project-card:hover .project-card-icon {
+            transform: rotate(360deg) scale(1.1);
+            background: #696c4e;
+        }
+
+        @media (max-width: 768px) {
+            .projects-masonry {
+                grid-template-columns: 1fr;
+            }
+            .project-card:nth-child(1),
+            .project-card:nth-child(4) {
+                grid-row: span 1;
+            }
+        }
+
+        .partners-title {
+            font-size: clamp(28px, 5vw, 38px);
+            font-weight: 900;
+            font-family: 'Playfair Display', serif;
+            color: #814a1f;
+            margin-bottom: 20px;
+        }
+
+        .partners-image img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .partners-image img:hover {
+            transform: scale(1.03);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Vision page - Enhanced architectural design */
+        .vision-container {
+            width: 100%;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f5f0 0%, #e8e3dc 100%);
+            padding: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Architectural background with Blueprint pattern */
+        .vision-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(90deg, rgba(74, 124, 126, 0.05) 1px, transparent 1px),
+                linear-gradient(rgba(74, 124, 126, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+            opacity: 0.6;
+        }
+
+        /* New vision header */
+        .vision-header-new {
+            text-align: center;
+            padding: clamp(60px, 8vw, 100px) clamp(20px, 4vw, 60px) clamp(40px, 6vw, 60px);
+            position: relative;
+        }
+
+        .vision-header-new h2 {
+            font-size: clamp(42px, 8vw, 72px);
+            font-weight: 900;
+            color: var(--brand-dark);
+            margin-bottom: var(--space-3);
+            font-family: 'Playfair Display', serif;
+            position: relative;
+            display: inline-block;
+        }
+
+        .vision-header-new h2::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 5px;
+            background: linear-gradient(90deg, var(--brand), var(--accent));
+            border-radius: 3px;
+        }
+
+        .vision-header-new p {
+            font-size: clamp(16px, 2.8vw, 22px);
+            color: var(--muted);
+            max-width: 900px;
+            margin: var(--space-4) auto 0;
+            line-height: 1.9;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Vision content */
+        .vision-content {
+            position: relative;
+            z-index: 2;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 clamp(20px, 4vw, 60px) clamp(60px, 10vw, 100px);
+        }
+
+        /* Vision cards */
+        .vision-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: clamp(30px, 5vw, 50px);
+        }
+
+        .vision-card {
+            background: white;
+            border-radius: 20px;
+            padding: clamp(35px, 6vw, 50px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            border-top: 5px solid transparent;
+        }
+
+        .vision-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--brand), var(--accent));
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.4s ease;
+        }
+
+        .vision-card:hover::before {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        .vision-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.15);
+        }
+
+        .vision-card-icon {
+            width: 80px;
+            height: 80px;
+            background: #696c4e;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 25px rgba(74, 124, 126, 0.3);
+            transition: all 0.4s ease;
+        }
+
+        .vision-card:hover .vision-card-icon {
+            transform: rotateY(360deg);
+            box-shadow: 0 15px 35px rgba(74, 124, 126, 0.5);
+        }
+
+        .vision-card-title {
+            font-size: clamp(22px, 4vw, 30px);
+            font-weight: 800;
+            color: var(--ink);
+            margin-bottom: 18px;
+            font-family: 'Playfair Display', serif;
+            line-height: 1.3;
+        }
+
+        .vision-card-desc {
+            font-size: clamp(15px, 2.4vw, 18px);
+            color: var(--muted);
+            line-height: 1.9;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Quote section */
+        .vision-quote-section {
+            padding: clamp(80px, 12vw, 120px) clamp(20px, 4vw, 60px);
+            background: white;
+            position: relative;
+        }
+
+        .vision-quote-wrapper {
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+        }
+
+        .vision-quote-mark {
+            font-size: clamp(80px, 15vw, 150px);
+            color: var(--brand);
+            opacity: 0.2;
+            font-family: 'Georgia', serif;
+            line-height: 0.8;
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .vision-quote-text {
+            font-size: clamp(20px, 4vw, 32px);
+            color: var(--ink);
+            line-height: 1.8;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 700;
+            font-style: italic;
+            position: relative;
+            z-index: 2;
+            padding-top: 40px;
+        }
+
+        .vision-quote-author {
+            font-size: clamp(16px, 2.8vw, 22px);
+            color: #696c4e;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            margin-top: 30px;
+        }
+
+        /* Team page design */
+        .team-container {
+            width: 100%;
+            padding: clamp(40px, 6vw, 80px) clamp(20px, 4vw, 60px);
+            background: var(--bg);
+        }
+
+        .team-header {
+            text-align: center;
+            margin-bottom: clamp(40px, 6vw, 60px);
+        }
+
+        .team-header h2 {
+            font-size: clamp(32px, 6vw, 56px);
+            font-weight: 900;
+            color: var(--brand-dark);
+            margin-bottom: var(--space-2);
+            font-family: 'Playfair Display', serif;
+        }
+
+        .team-header p {
+            font-size: clamp(14px, 2.4vw, 18px);
+            color: var(--muted);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: clamp(24px, 4vw, 40px);
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .team-member {
+            position: relative;
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .team-member:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+        }
+
+        .team-member-image {
+            width: 100%;
+            height: 350px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .team-member-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .team-member:hover .team-member-image img {
+            transform: scale(1.1);
+        }
+
+        .team-member-info {
+            padding: clamp(16px, 3vw, 24px);
+            text-align: center;
+        }
+
+        .team-member-name {
+            font-size: clamp(18px, 3vw, 24px);
+            font-weight: 800;
+            color: var(--ink);
+            margin-bottom: 8px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .team-member-position {
+            font-size: clamp(14px, 2.2vw, 16px);
+            color: var(--brand);
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .team-member-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(105, 108, 78, 0.95) 0%, rgba(105, 108, 78, 0.85) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(20px, 4vw, 30px);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            color: white;
+        }
+
+        .team-member:hover .team-member-overlay {
+            opacity: 1;
+        }
+
+        .team-member-overlay h3 {
+            font-size: clamp(20px, 3.5vw, 28px);
+            font-weight: 800;
+            margin-bottom: 12px;
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .team-member-overlay h4 {
+            font-size: clamp(14px, 2.4vw, 18px);
+            font-weight: 600;
+            margin-bottom: 16px;
+
+            text-align: center;
+            opacity: 0.9;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .team-member-overlay p {
+            font-size: clamp(12px, 2vw, 15px);
+            line-height: 1.8;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .team-member-social {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .social-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: background 0.3s ease;
+        }
+
+        .social-icon:hover {
+            background: rgba(255,255,255,0.4);
+        }
+
+        /* Breakpoints */
+        @media (min-width: 700px) {
+            .grid-items {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .bottom-section {
+                grid-template-columns: 280px 2px 1fr;
+                align-items: center;
+            }
+            .vertical-divider {
+                width: 2px; height: 100%;
+                background: linear-gradient(to bottom, transparent, var(--ink), transparent);
+            }
+            .vertical-divider::after {
+                background: var(--bg);
+            }
+            .designs-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 900px) {
+            .hero-section {
+                grid-template-columns: 1fr 1fr;
+                align-items: center;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .designs-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Mobile menu */
+        @media (max-width: 900px) {
+            .menu-toggle { 
+                display: inline-block;
+                position: relative;
+                z-index: 101;
+            }
+            
+            .logo {
+                justify-self: start;
+                margin-left: 70px;
+            }
+            
+            nav {
+                position: absolute;
+                left: 0;
+                top: calc(100% + 0px);
+                background: var(--bg);
+                border: 1px solid rgba(0,0,0,0.1);
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                display: grid;
+                gap: 8px;
+                padding: 12px 16px;
+                transform-origin: top left;
+                transform: scaleY(0);
+                opacity: 0;
+                pointer-events: none;
+                transition: transform 0.2s, opacity 0.2s;
+                min-width: 200px;
+            }
+            nav.open {
+                transform: scaleY(1);
+                opacity: 1;
+                pointer-events: auto;
+            }
+            .nav-item.active::after {
+                left: auto;
+                right: -1.2ch;
+            }
+
+            .header-actions {
+                gap: 8px;
+            }
+
+            .header-icon-link {
+                width: 38px;
+                height: 38px;
+                font-size: 16px;
+            }
+
+            /* تقليل حجم الصورة على الموبايل */
+            .hero-image-slideshow {
+                min-height: 400px;
+            }
+            
+            .hero-image {
+                min-height: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .partners-title {
+                font-size: 24px;
+            }
+            
+            .vision-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .team-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+            .team-member-image {
+                height: 300px;
+            }
+        }
+
+        /* Touch improvements */
+        @media (hover: none) {
+            .nav-item, .header-icon-link { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-inner">
+            <button class="menu-toggle" aria-expanded="false" aria-controls="primary-nav">☰</button>
+            <div class="logo">
+                <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/رقش-العمارةfinal11-e1760205227124.png" alt="Raqsh Architecture Logo">
+            </div>
+            <nav id="primary-nav">
+                <div class="nav-item active" data-section="home">About Us</div>
+                <div class="nav-item" data-section="vision">Vision</div>
+                <div class="nav-item" data-section="team">Team</div>
+                <div class="nav-item" data-section="projects"> Projects</div>
+                <div class="nav-item" data-section="principles">Principles</div>
+                <div class="nav-item" data-section="designs">Custom Designs</div>
+            </nav>
+            <div class="header-actions">
+                <a href="https://www.instagram.com/raqsh_architecture/?igsh=cmRldm9nOGpheDVo#" target="_blank" class="header-icon-link instagram" title="Instagram">
+                    <i class="fa-brands fa-instagram"></i>
+                </a>
+                <a href="https://maps.app.goo.gl/1RZMBZwkf2GWyYbm9?g_st=ipc" target="_blank" class="header-icon-link location" title="Our Location">
+                    <i class="fa-solid fa-location-dot"></i>
+                </a>
+                <a href="tel:+966551176917" class="header-icon-link phone" title="Call Us">
+                    <i class="fa-solid fa-phone"></i>
+                </a>
+                <div class="language-switcher">
+                    <button class="language-btn" id="languageBtn">
+                        <img src="https://flagcdn.com/w40/sa.png" alt="علم السعودية">
+                        <span>العربية</span>
+                    </button>
+                    <div class="language-dropdown" id="languageDropdown">
+                        <a href="https://raqsh-architecture.org/" class="language-option current">
+                            <img src="https://flagcdn.com/w40/sa.png" alt="علم السعودية">
+                            <span>العربية</span>
+                        </a>
+                        <a href="https://raqsh-architecture.org/index.php/en/elementor-7-english/" class="language-option">
+                            <img src="https://flagcdn.com/w40/gb.png" alt="علم بريطانيا">
+                            <span>English</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="divider"></div>
+
+    <!-- Home Page -->
+    <div id="home" class="section active">
+        <div class="container">
+            <div class="hero-section">
+                <div class="hero-content">
+                    <h1>
+                        <span class="hero-title-main">About Us</span>
+                        <span class="hero-title-brand">Raqsh Architecture</span>
+                        <div class="decorative-line"></div>
+                    </h1>
+                    
+                    <div class="hero-description">
+                        <strong>Raqsh Architecture</strong> is an art that embodies the beauty of details and precision of craftsmanship in design, where engineering meets creativity to form a harmonious blend of decorations and shapes that reflect the identity and spirit of the place. Through our work, we aim to revive architectural heritage in a modern style that combines authenticity and innovation.
+                    </div>
+                </div>
+                
+                <div class="hero-image">
+                    <div class="hero-image-slideshow">
+                        <!-- Slide 1: Logo -->
+                        <div class="hero-slide active">
+                            <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/رقش-العمارةfinal11-e1760205227124.png" alt="Raqsh Architecture Logo">
+                        </div>
+                        <!-- Slide 2: Building Under Construction -->
+                        <div class="hero-slide">
+                            <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/مرسومة.jpg" alt="Building Under Construction">
+                        </div>
+                        <!-- Slide 3: Completed Building -->
+                        <div class="hero-slide">
+                            <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/بالواقع.jpg">
+                        </div>
+                        <div class="hero-image-overlay"></div>
+                        <div class="sparkle sparkle-1">✦</div>
+                        <div class="sparkle sparkle-2">✦</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="bottom-section">
+                <div class="contact-card">
+                    <h3 class="contact-title">Contact Us</h3>
+                    <div class="contact-methods">
+                        <a href="mailto:info@raqsh-architecture.org" class="contact-item">
+                            <div class="contact-icon email">✉️</div>
+                            <div class="contact-info">
+                                <span class="contact-label">Email</span>
+                                <span class="contact-value">info@raqsh-architecture.org</span>
+                            </div>
+                        </a>
+                        
+                        <a href="https://wa.me/966551176917" target="_blank" class="contact-item">
+                            <div class="contact-icon whatsapp">💬</div>
+                            <div class="contact-info">
+                                <span class="contact-label">WhatsApp</span>
+                                <span class="contact-value">+966551176917</span>
+                            </div>
+                        </a>
+                        
+                        <a href="tel:+966551176917" class="contact-item">
+                            <div class="contact-icon phone">📞</div>
+                            <div class="contact-info">
+                                <span class="contact-label">Call Us</span>
+                                <span class="contact-value">+966551176917</span>
+                            </div>
+                        </a>
+                    </div>
+                    
+                    <div class="registration-info">
+                        <div class="registration-item">
+                            <span class="registration-label">Tax Number</span>
+                            <span class="registration-value">313021234700003</span>
+                        </div>
+                        <div class="registration-item"><span class="registration-label">Commercial Register</span>
+                            <span class="registration-value">7050172720</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vertical-divider"></div>
+
+                <div class="about-section">
+                    <div class="partners">
+                        <h2 class="partners-title">Our Partners</h2>
+                        <div class="partners-image">
+                            <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/شركاؤنا334.png" alt="Our Partners">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vision Section - Enhanced Architectural Design -->
+    <div id="vision" class="section">
+        <div class="vision-container">
+            <!-- New header -->
+            <div class="vision-header-new">
+                <h2>Our Vision</h2>
+                <p>We strive to create sustainable urban spaces that combine beauty, function, and environmental sustainability</p>
+            </div>
+
+            <!-- Vision content -->
+            <div class="vision-content">
+                <div class="vision-grid">
+                    <!-- Card 1: Sustainability -->
+                    <div class="vision-card">
+                        <div class="vision-card-icon">🌱</div>
+                        <h3 class="vision-card-title">Environmental Sustainability</h3>
+                        <p class="vision-card-desc">
+                            We are committed to applying green building standards and optimal use of natural resources in all our projects, focusing on reducing carbon footprint and enhancing energy efficiency.
+                        </p>
+                    </div>
+
+                    <!-- Card 2: Innovation -->
+                    <div class="vision-card">
+                        <div class="vision-card-icon">💡</div>
+                        <h3 class="vision-card-title">Architectural Innovation</h3>
+                        <p class="vision-card-desc">
+                            We provide innovative architectural designs that combine authenticity and modernity, using the latest technologies and materials to create unique spaces that reflect the cultural identity of the community.
+                        </p>
+                    </div>
+
+                    <!-- Card 3: Quality -->
+                    <div class="vision-card">
+                        <div class="vision-card-icon">⭐</div>
+                        <h3 class="vision-card-title">Excellence and Quality</h3>
+                        <p class="vision-card-desc">
+                            We ensure the highest quality standards in every project, from initial design to final delivery, with careful attention to every detail to ensure our clients' satisfaction.
+                        </p>
+                    </div>
+
+                    <!-- Card 4: Community -->
+                    <div class="vision-card">
+                        <div class="vision-card-icon">🏘️</div>
+                        <h3 class="vision-card-title">Serving the Community</h3>
+                        <p class="vision-card-desc">
+                            We believe that good architecture serves the community and contributes to improving people's quality of life, by creating urban spaces that enhance social interaction and well-being.
+                        </p>
+                    </div>
+
+                    <!-- Card 5: Heritage -->
+                    <div class="vision-card">
+                        <div class="vision-card-icon">🕌</div>
+                        <h3 class="vision-card-title">Authenticity and Heritage</h3>
+                        <p class="vision-card-desc">
+                            We respect architectural heritage and strive to revive it in a modern style, while preserving cultural identity and authentic values in every design we offer.
+                        </p>
+                    </div>
+
+                    <!-- Card 6: Future -->
+                    <div class="vision-card">
+                        <div class="vision-card-icon">🚀</div>
+                        <h3 class="vision-card-title">Cities of the Future</h3>
+                        <p class="vision-card-desc">
+                            We dream of smart cities of the future that provide a healthy and comfortable environment for all residents, integrating modern technology and sustainable planning.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quote section -->
+            <div class="vision-quote-section">
+                <div class="vision-quote-wrapper">
+                    <div class="vision-quote-mark">"</div>
+                    <p class="vision-quote-text">
+                        Architecture is an art that combines beauty and function, and it is an expression of the community's spirit and its aspirations for the future
+                    </p>
+                    <p class="vision-quote-author">— Raqsh Architecture Team</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Section -->
+    <div id="team" class="section">
+        <div class="team-container container">
+            <div class="team-header">
+                <h2>Our Team</h2>
+                <p>A selection of professionals and creatives in architecture and design</p>
+            </div>
+
+            <div class="team-grid">
+                <!-- Member 1 -->
+                <div class="team-member">
+                    <div class="team-member-image">
+                        <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/0da08e3c-06f1-4a0b-a7b6-18299a34de70.jpg" alt="Eng. Afnan Alnefaie">
+                    </div>
+                    <div class="team-member-info">
+                        <h3 class="team-member-name">Eng. Afnan Alnefaie</h3>
+                        <p class="team-member-position">Founder and CEO of Raqsh Architecture</p>
+                    </div>
+                    <div class="team-member-overlay">
+                        <!-- <h3>Holds a Master’s degree in Architecture and Building Sciences from King Saud University</h3> -->
+                        <h4> Holds a Master’s degree in Architecture and Building Sciences from King Saud University and Member of the Urban Society <br>
+                            Member of the Saudi Council of Urban Sciences and Heritage Architecture Division</h4>
+                        <!-- <p> Heritage Architecture Division
+                        Specialized in architectural documentation. <br>
+                            Holder of a patent in thermal insulation and an industrial design certificate from the Saudi Authority for Intellectual Property.
+                            Active member in Taif Municipality contributing to achieving design guidelines for Taif’s architecture.
+                        </p> -->
+                        <div class="team-member-social">
+                            <div class="social-icon">📧</div>
+                            <div class="social-icon">📞</div>
+                        </div>
+                    </div>
+                </div>
+            
+                <!-- Member 2 -->
+                <div class="team-member">
+                    <div class="team-member-image">
+                        <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/932871fd-b020-4baf-989d-8950d5aec433.jpg" alt="Mr. Abdulrahman Alotaibi">
+                    </div>
+                    <div class="team-member-info">
+                        <h3 class="team-member-name">Mr. Abdulrahman Alotaibi</h3>
+                        <p class="team-member-position">Deputy CEO of Raqsh Architecture</p>
+                    </div>
+                    <div class="team-member-overlay">
+                        <h3>Specialized in Administrative Sciences and Quality Management from King Abdulaziz University</h3>
+                        <p>Holds a Business Administration certificate from the Saudi Institute of Administration</p>
+                        <div class="team-member-social">
+                            <div class="social-icon">📧</div>
+                            <div class="social-icon">📞</div>
+                        </div>
+                    </div>
+                </div>
+            
+                <!-- Member 3 -->
+                <div class="team-member">
+                    <div class="team-member-image">
+                        <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/932871fd-b020-4baf-989d-8950d5aec433.jpg" alt="Eng. Ahmed Salem">
+                    </div>
+                    <div class="team-member-info">
+                        <h3 class="team-member-name">Eng. Ahmed Salem</h3>
+                        <p class="team-member-position">Head of the Engineering Department at Raqsh Architecture</p>
+                    </div>
+                    <div class="team-member-overlay">
+                        <h3>Head of Engineering Department</h3>
+                        <p>Over 25 years of experience. Member of the Saudi Council of Engineers – Consultant level.
+                            Designed and executed major projects across the Kingdom for developers and government entities.
+                        </p>
+                        <div class="team-member-social">
+                            <div class="social-icon">📧</div>
+                            <div class="social-icon">📞</div>
+                        </div>
+                    </div>
+                </div>
+            
+                <!-- Member 4 -->
+                <div class="team-member">
+                    <div class="team-member-image">
+                        <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/932871fd-b020-4baf-989d-8950d5aec433.jpg" alt="Eng. Safwan Mohammed Ali">
+                    </div>
+                    <div class="team-member-info">
+                        <h3 class="team-member-name">Eng. Safwan Mohammed Ali</h3>
+                        <p class="team-member-position">Electromechanical Engineer at Raqsh Architecture</p>
+                    </div>
+                    <div class="team-member-overlay">
+                        <h3>Electrical Engineer with 23 years of experience</h3>
+                        <h4>Specialized in design, management, and consulting. Extensive experience in projects including palaces, villas, and showrooms.</h4>
+                        <p>His expertise includes selecting and designing custom lighting units, as well as landscape, garden, and sports lighting using the latest design software.</p>
+                        <div class="team-member-social">
+                            <div class="social-icon">📧</div>
+                            <div class="social-icon">📞</div>
+                        </div>
+                    </div>
+                </div>
+            
+                <!-- Member 5 -->
+                <div class="team-member">
+                    <div class="team-member-image">
+                        <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/0da08e3c-06f1-4a0b-a7b6-18299a34de70.jpg" alt="Eng. Alhanouf Alhumaidi">
+                    </div>
+                    <div class="team-member-info">
+                        <h3 class="team-member-name">Eng. Alhanouf Alhumaidi</h3>
+                        <p class="team-member-position">Sustainable Design Consultant at Raqsh Architecture</p>
+                    </div>
+                    <div class="team-member-overlay">
+                        <h3>Lecturer at the University of Jeddah</h3>
+                        <h4>Holds a Master’s degree in Sustainable Architecture and a Bachelor’s degree in Interior Design</h4>
+                        <p>I work as a Sustainable Design Consultant at Raqsh Architecture, focusing on developing integrated solutions that link environmental performance, user well-being, and architectural space quality.</p>
+                        <div class="team-member-social">
+                            <div class="social-icon">📧</div>
+                            <div class="social-icon">📞</div>
+                        </div>
+                    </div>
+                </div>
+            
+                <!-- Member 6 -->
+                <div class="team-member">
+                    <div class="team-member-image">
+                        <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/932871fd-b020-4baf-989d-8950d5aec433.jpg" alt="Eng. Wajd Alnefaie">
+                    </div>
+                    <div class="team-member-info">
+                        <h3 class="team-member-name">Eng. Wajd Alnefaie</h3>
+                        <p class="team-member-position">Interior Designer at Raqsh Architecture</p>
+                    </div>
+                    <div class="team-member-overlay">
+                        <h3>Eng. Wajd Alnefaie</h3>
+                        <h4>Interior Designer at Raqsh Architecture</h4>
+                        <p>Working as an interior designer at Raqsh Architecture</p>
+                        <div class="team-member-social">
+                            <div class="social-icon">📧</div>
+                            <div class="social-icon">📞</div>
+                        </div>
+                    </div>
+                </div>
+            
+                <!-- Member 7 -->
+                <div class="team-member">
+                    <div class="team-member-image">
+                        <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/0da08e3c-06f1-4a0b-a7b6-18299a34de70.jpg" alt="Ms. Arwa Alotaibi">
+                    </div>
+                    <div class="team-member-info">
+                        <h3 class="team-member-name">Ms. Arwa Alotaibi</h3>
+                        <p class="team-member-position">Legal Consultant at Raqsh Architecture</p>
+                    </div>
+                    <div class="team-member-overlay">
+                        <h3>Legal Specialist</h3>
+                        <h4>Specialized in Legal Systems, King Abdulaziz University</h4>
+                        <p>Holds a certificate in Establishing and Managing Companies under the Saudi legal system from the Institute of Public Administration.</p>
+                        <div class="team-member-social">
+                            <div class="social-icon">📧</div>
+                            <div class="social-icon">📞</div>
+                        </div>
+                    </div>
+                </div>
+            
+                <!-- Member 8 -->
+                <div class="team-member">
+                    <div class="team-member-image">
+                        <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/932871fd-b020-4baf-989d-8950d5aec433.jpg" alt="Eng. Abdulmajeed Alnefaie">
+                    </div>
+                    <div class="team-member-info">
+                        <h3 class="team-member-name">Eng. Abdulmajeed Alnefaie</h3>
+                        <p class="team-member-position">Head of Finance and Administration at Raqsh Architecture</p>
+                    </div>
+                    <div class="team-member-overlay">
+                        <h3>Over 19 years of experience in business management, marketing, and sales</h3>
+                        <h4>Worked in leading companies in Saudi Arabia</h4>
+                        <p>Assigned to manage business operations in China and Singapore for over 4 years, during which he marketed new products and developed innovative solutions to serve global markets.</p>
+                        <div class="team-member-social">
+                            <div class="social-icon">📧</div>
+                            <div class="social-icon">📞</div>
+                        </div>
+                    </div>
+                </div>
+            
+                <!-- Member 9 -->
+                <div class="team-member">
+                    <div class="team-member-image">
+                        <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/932871fd-b020-4baf-989d-8950d5aec433.jpg" alt="Mr. Yazid Alnefaie">
+                    </div>
+                    <div class="team-member-info">
+                        <h3 class="team-member-name">Mr. Yazid Alnefaie</h3>
+                        <p class="team-member-position">General Manager at Raqsh Architecture</p>
+                    </div>
+                    <div class="team-member-overlay">
+                        <h3>Specialized in Legal Systems, King Abdulaziz University</h3>
+                        <p>Holds a Business Administration certificate from the Saudi Business Institute – worked in various government sector administrations.</p>
+                        <div class="team-member-social">
+                            <div class="social-icon">📧</div>
+                            <div class="social-icon">📞</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- Custom Designs Section -->
+    <div id="designs" class="section">
+        <div class="content-section container">
+            <h2>Custom Designs</h2>
+            <p style="font-size: clamp(16px, 2.8vw, 22px); line-height: 2; color:#777; font-weight: 500; margin-bottom: var(--space-4); text-align: center; max-width: 900px; margin-inline: auto;">
+                We offer a diverse range of <strong style="color: var(--brand-dark); font-weight: 800;">custom designs</strong> that meet your needs and reflect your unique taste.<br>
+                From <strong style="color: var(--accent);">lighting design</strong> to <strong style="color: var(--accent);">furniture</strong> and <strong style="color: var(--accent);">wallpaper</strong>, we are here to turn your vision into reality.
+            </p>
+            
+            <div class="designs-grid">
+                <!-- Lighting Design -->
+                <div class="design-card">
+                    <div class="design-image-wrapper">
+                        <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/unnamed.jpg" alt="Lighting Design">
+                        <div class="design-icon">💡</div>
+                        <div class="design-overlay">
+                            <h3 class="design-title">Lighting Design</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Furniture Design -->
+                <div class="design-card">
+                    <div class="design-image-wrapper">
+                        <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/تصميم-اثاث4.jpg" alt="Furniture Design">
+                        <div class="design-icon">🪑</div>
+                        <div class="design-overlay">
+                            <h3 class="design-title">Furniture Design</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wallpaper Design -->
+                <div class="design-card">
+                    <div class="design-image-wrapper">
+                        <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/تصميم-ورق-حائط.jpg" alt="Wallpaper Design">
+                        <div class="design-icon">🎨</div>
+                        <div class="design-overlay">
+                            <h3 class="design-title">Wallpaper Design</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects Section -->
+    <div id="projects" class="section">
+        <div class="projects-new-container">
+            <div class="projects-new-header">
+                <h2>Our Projects</h2>
+                <p>We are proud to present a diverse range of innovative architectural projects</p>
+            </div>
+
+            <div class="projects-masonry">
+                <!-- Project 1 -->
+                <div class="project-card">
+                    <div class="project-card-image">
+                        <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80" alt="Residential Project">
+                        <div class="project-card-icon">🏢</div>
+                    </div>
+                    <div class="project-card-overlay">
+                        <span class="project-card-category">Residential</span>
+                        <h3 class="project-card-title">Al-Waha Residential Complex</h3>
+                        <p class="project-card-desc">An integrated residential project that combines luxury and comfort with modern sustainable design</p>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="project-card">
+                    <div class="project-card-image">
+                        <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&q=80" alt="Commercial Project">
+                        <div class="project-card-icon">🏪</div>
+                    </div>
+                    <div class="project-card-overlay">
+                        <span class="project-card-category">Commercial</span>
+                        <h3 class="project-card-title">Modern Business Center</h3>
+                        <p class="project-card-desc">An advanced commercial building with smart design that meets the needs of modern companies</p>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="project-card">
+                    <div class="project-card-image">
+                        <img src="https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=800&q=80" alt="Cultural Project">
+                        <div class="project-card-icon">🎭</div>
+                    </div>
+                    <div class="project-card-overlay">
+                        <span class="project-card-category">Cultural</span>
+                        <h3 class="project-card-title">Cultural Center</h3>
+                        <p class="project-card-desc">A cultural space that combines heritage and modernity to enrich the community</p>
+                    </div>
+                </div>
+
+                <!-- Project 4 -->
+                <div class="project-card">
+                    <div class="project-card-image">
+                        <img src="https://images.unsplash.com/photo-1511452885600-a3d2c9148a31?w=800&q=80" alt="Hotel Project">
+                        <div class="project-card-icon">🏨</div>
+                    </div>
+                    <div class="project-card-overlay">
+                        <span class="project-card-category">Hospitality</span>
+                        <h3 class="project-card-title">Horizon Hotel</h3>
+                        <p class="project-card-desc">A five-star hotel with unique architectural design providing an exceptional stay experience</p>
+                    </div>
+                </div>
+
+                <!-- Project 5 -->
+                <div class="project-card">
+                    <div class="project-card-image">
+                        <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80" alt="Educational Project">
+                        <div class="project-card-icon">🎓</div>
+                    </div>
+                    <div class="project-card-overlay">
+                        <span class="project-card-category">Educational</span>
+                        <h3 class="project-card-title">Knowledge Educational Complex</h3>
+                        <p class="project-card-desc">A modern educational institution designed to stimulate creativity and learning</p>
+                    </div>
+                </div>
+
+                <!-- Project 6 -->
+                <div class="project-card">
+                    <div class="project-card-image">
+                        <img src="https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=800&q=80" alt="Sports Project">
+                        <div class="project-card-icon">⚽</div>
+                    </div>
+                    <div class="project-card-overlay">
+                        <span class="project-card-category">Sports</span>
+                        <h3 class="project-card-title">Integrated Sports Club</h3>
+                        <p class="project-card-desc">A world-class sports facility with advanced amenities</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Principles Section - Brand Identity Prism -->
+    <div id="principles" class="section">
+        <div class="prism-image-container">
+            <!-- Decorative elements -->
+            <div class="decorative-corner top-left"></div>
+            <div class="decorative-corner top-right"></div>
+            <div class="decorative-corner bottom-left"></div>
+            <div class="decorative-corner bottom-right"></div>
+
+            <!-- Main title -->
+            <h2 class="prism-image-title">Our Principles</h2>
+            <p class="prism-subtitle">
+                We believe in a set of core principles that shape our identity and guide our work in every project we undertake
+            </p>
+
+            <!-- First Image -->
+            <div class="prism-image-wrapper">
+                <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/مبادؤنا-1-scaled.jpg" alt="Brand Identity Prism - Raqsh Architecture" class="prism-main-image">
+                <div class="prism-image-caption">
+                    <strong>Corporate Identity Pyramid</strong> - Illustrates the core elements that form the identity of Raqsh Architecture
+                </div>
+            </div>
+            
+            <!-- Second Image -->
+            <div class="prism-image-wrapper">
+                <img src="https://raqsh-architecture.org/wp-content/uploads/2025/10/WhatsApp-Image-2025-10-07-at-12.40.59-PM-2-scaled.jpeg" alt="Raqsh Architecture Principles - Details" class="prism-main-image">
+                <div class="prism-image-caption">
+                    <strong>Principles Details</strong> - A deeper look at the values and standards we uphold
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Slideshow functionality for hero image
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.hero-slide');
+        const totalSlides = slides.length;
+
+        function showSlide(index) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[index].classList.add('active');
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            showSlide(currentSlide);
+        }
+
+        // Auto-advance slides every 4 seconds
+        setInterval(nextSlide, 4000);
+
+        // Hamburger button to open/close menu
+        const menuToggle = document.querySelector('.menu-toggle');
+        const nav = document.getElementById('primary-nav');
+        if (menuToggle && nav) {
+            menuToggle.addEventListener('click', () => {
+                const open = nav.classList.toggle('open');
+                menuToggle.classList.toggle('open');
+                menuToggle.setAttribute('aria-expanded', String(open));
+            });
+        }
+
+        // Navigation between sections
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.section');
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const targetSection = item.getAttribute('data-section');
+                sections.forEach(section => section.classList.remove('active'));
+                document.getElementById(targetSection).classList.add('active');
+                navItems.forEach(navEl => navEl.classList.remove('active'));
+                item.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                // Close menu after selection on mobile
+                if (nav.classList.contains('open')) {
+                    nav.classList.remove('open');
+                    menuToggle.classList.remove('open');
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+        });
+
+        // Language switcher
+        const languageBtn = document.getElementById('languageBtn');
+        const languageDropdown = document.getElementById('languageDropdown');
+        
+        if (languageBtn && languageDropdown) {
+            languageBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                languageBtn.classList.toggle('active');
+                languageDropdown.classList.toggle('active');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.language-switcher')) {
+                    languageBtn.classList.remove('active');
+                    languageDropdown.classList.remove('active');
+                }
+            });
+        }
+    </script>
+</body>
+</html> 
