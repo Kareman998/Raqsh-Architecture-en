@@ -115,6 +115,9 @@
             z-index: 102;
         }
 
+        /* Hide the nav-embedded language switcher by default (desktop/tablet styles outside breakpoint) */
+        .language-switcher--mobile { display: none; }
+
         .language-btn {
             background: white;
             border: 2px solid var(--brand);
@@ -1565,6 +1568,15 @@
             .hero-image {
                 min-height: 400px;
             }
+
+            /* On mobile: show the language switcher inside the menu, hide the desktop one */
+            .language-switcher--mobile { display: block; }
+            .header-actions .language-switcher { display: none; }
+            /* Make the mobile language button span the menu width nicely */
+            .language-switcher--mobile .language-btn {
+                width: 100%;
+                justify-content: space-between;
+            }
         }
 
         @media (max-width: 768px) {
@@ -1604,6 +1616,22 @@
                 <div class="nav-item" data-section="projects"> Projects</div>
                 <div class="nav-item" data-section="principles">Principles</div>
                 <div class="nav-item" data-section="designs">Custom Designs</div>
+                <div class="language-switcher language-switcher--mobile">
+                    <button class="language-btn" id="languageBtnMobile">
+                        <img src="https://flagcdn.com/w40/sa.png" alt="علم السعودية">
+                        <span>العربية</span>
+                    </button>
+                    <div class="language-dropdown" id="languageDropdownMobile">
+                        <a href="https://raqsh-architecture.org/" class="language-option current">
+                            <img src="https://flagcdn.com/w40/sa.png" alt="علم السعودية">
+                            <span>العربية</span>
+                        </a>
+                        <a href="https://raqsh-architecture.org/index.php/en/elementor-7-english/" class="language-option">
+                            <img src="https://flagcdn.com/w40/gb.png" alt="علم بريطانيا">
+                            <span>English</span>
+                        </a>
+                    </div>
+                </div>
             </nav>
             <div class="header-actions">
                 <a href="https://www.instagram.com/raqsh_architecture/?igsh=cmRldm9nOGpheDVo#" target="_blank" class="header-icon-link instagram" title="Instagram">
@@ -2204,6 +2232,14 @@
                 const open = nav.classList.toggle('open');
                 menuToggle.classList.toggle('open');
                 menuToggle.setAttribute('aria-expanded', String(open));
+
+                // Close any open language dropdowns when menu is closed
+                if (!open) {
+                    languageBtn?.classList.remove('active');
+                    languageDropdown?.classList.remove('active');
+                    languageBtnMobile?.classList.remove('active');
+                    languageDropdownMobile?.classList.remove('active');
+                }
             });
         }
 
@@ -2223,6 +2259,11 @@
                     nav.classList.remove('open');
                     menuToggle.classList.remove('open');
                     menuToggle.setAttribute('aria-expanded', 'false');
+                    // Also close any language dropdowns
+                    languageBtn?.classList.remove('active');
+                    languageDropdown?.classList.remove('active');
+                    languageBtnMobile?.classList.remove('active');
+                    languageDropdownMobile?.classList.remove('active');
                 }
             });
         });
@@ -2230,6 +2271,8 @@
         // Language switcher
         const languageBtn = document.getElementById('languageBtn');
         const languageDropdown = document.getElementById('languageDropdown');
+        const languageBtnMobile = document.getElementById('languageBtnMobile');
+        const languageDropdownMobile = document.getElementById('languageDropdownMobile');
         
         if (languageBtn && languageDropdown) {
             languageBtn.addEventListener('click', (e) => {
@@ -2243,6 +2286,22 @@
                 if (!e.target.closest('.language-switcher')) {
                     languageBtn.classList.remove('active');
                     languageDropdown.classList.remove('active');
+                }
+            });
+        }
+
+        // Mobile language switcher behavior
+        if (languageBtnMobile && languageDropdownMobile) {
+            languageBtnMobile.addEventListener('click', (e) => {
+                e.stopPropagation();
+                languageBtnMobile.classList.toggle('active');
+                languageDropdownMobile.classList.toggle('active');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.language-switcher')) {
+                    languageBtnMobile.classList.remove('active');
+                    languageDropdownMobile.classList.remove('active');
                 }
             });
         }
