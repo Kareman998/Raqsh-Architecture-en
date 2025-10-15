@@ -1557,6 +1557,19 @@
                 font-size: 16px;
             }
 
+            /* Language switcher inside mobile menu */
+            .header-actions .language-switcher {
+                display: none;
+            }
+            nav .language-switcher {
+                display: block;
+                margin-top: 4px;
+            }
+            nav .language-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
             /* تقليل حجم الصورة على الموبايل */
             .hero-image-slideshow {
                 min-height: 400px;
@@ -2246,6 +2259,24 @@
                 }
             });
         }
+
+        // Move language switcher into nav on small screens, back on larger
+        const languageSwitcherEl = document.querySelector('.language-switcher');
+        const headerActions = document.querySelector('.header-actions');
+        function moveLanguageSwitcher() {
+            if (!languageSwitcherEl || !headerActions || !nav) return;
+            if (window.innerWidth <= 900) {
+                if (!nav.contains(languageSwitcherEl)) {
+                    nav.appendChild(languageSwitcherEl);
+                }
+            } else {
+                if (!headerActions.contains(languageSwitcherEl)) {
+                    headerActions.appendChild(languageSwitcherEl);
+                }
+            }
+        }
+        moveLanguageSwitcher();
+        window.addEventListener('resize', moveLanguageSwitcher);
     </script>
 </body>
 </html> 
